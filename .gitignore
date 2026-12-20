@@ -1,2 +1,5 @@
 /htdocs/vendor
 .envhtdocs/app.log
+*:Zone.Identifier
+htdocs/app.log
+htdocs/public/uploads/

@@ -1,11 +1,24 @@
 <?php
-error_reporting(-1);
 require_once __DIR__ . '/../bootstrap.php';
-$meals = $repo->getActive();
-$ctrl->handleRequest($_POST, $_FILES);
 
-$id =   (int)$_GET['id'] ?? 0;
-// prg("detail.php?id={$id}");
+$id = (int)($_GET['id'] ?? 0);
+$errors = [];
+$old = null;
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if (empty($_POST) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        //post_max_size超過時はPOSTが空で届く
+        $errors = ['inputImages' => 'ファイルサイズの合計が大きすぎます(合計320MBまで)'];
+    } else {
+        $errors = $ctrl->handleRequest($_POST, $_FILES);
+    }
+    if (empty($errors)) {
+        header("Location: detail.php?id={$id}");
+        exit;
+    }
+    $old = $_POST; //エラー時は入力値を保持
+}
+
 $meal = $repo->findById($id);
 if ($meal === null) {
     require_once __DIR__ . '/../views/header.php';
@@ -13,66 +26,34 @@ if ($meal === null) {
     echo '<a href="index.php">一覧に戻る</a>';
     exit;
 }
+
+//フォーム初期値：エラー時は入力値、それ以外は登録済みの値
+$form = $old ?? [
+    'inputName'       => $meal['meal_name'],
+    'inputComment'    => $meal['comment'],
+    'inputDate'       => $meal['meal_date'],
+    'inputMakingTime' => $meal['cook_time'],
+    'inputMakingCost' => $meal['food_cost'],
+];
+$selectedTags = $old !== null ? array_map('strval', (array)($old['tags'] ?? [])) : $repo->getTagsByMealId($id);
+$tagNames = array_column($repo->getAllTags(), 'name');
+foreach ($selectedTags as $t) {
+    if (!in_array($t, $tagNames, true)) $tagNames[] = $t;
+}
+//登録済みの写真・動画(エラー時は「残す」と送られたものだけ)
+$existingMedia = $repo->getImagesByMealId($id);
+if (empty($existingMedia) && !empty($meal['image_path'])) $existingMedia = [$meal['image_path']];
+if ($old !== null) {
+    $existingMedia = array_values(array_intersect($existingMedia, (array)($old['keepImages'] ?? [])));
+}
+
+$mode = 'edit';
+$editId = $id;
+$formAction = 'edit.php?id=' . $id;
+$heroTitle = '✏️ 記録を編集';
+$heroLead = '「' . $meal['meal_name'] . '」の内容を更新します。写真・動画は×で外したり、追加したりできます。';
+$submitLabel = '更新する ✨';
+
 require_once __DIR__ . '/../views/header.php';
-
-?>
-
-<head>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
-</head>
-
-<div class="card-header">
-    <h2 class="head-edit">登録データ</h2>
-</div>
-<p>ご飯:<?= htmlspecialchars($meal['meal_name']) ?></p>
-<p>時間:<?= htmlspecialchars($meal['food_cost'] ?? '(記載なし)') ?>円</p>
-<p>費用:<?= htmlspecialchars($meal['food_cost'] ?? '(記載なし)') ?>円</p>
-<p>コメント:<?= htmlspecialchars($meal['food_cost'] ?? '(記載なし)') ?>円</p>
-<p>写真:<?= htmlspecialchars($meal['food_cost'] ?? '(記載なし)') ?>円</p>
-
-<div class="card-header">
-    <h2 class="head-edit">編集</h2>
-</div>
-
-<br>食べたものを変更<br>
-<form action="detail.php?id=<?= $meal['id'] ?>" method="POST" enctype="multipart/form-data">
-    <input type="hidden" name="edit_id" value="<?= html($meal['id']) ?>">
-    <input type="text" name="inputName">
-    <br>
-
-    <label><input type="radio" name="inputTime" value="昼">昼ご飯</label>
-    <label><input type="radio" name="inputTime" value="夜">夜ご飯</label><br>
-    <label><input type="radio" name="inputTime" value="朝" checked>朝ご飯</label>
-    <br>
-
-    <br>料理時間は大体どれくらい？<br>
-    <input type="number" name="inputMakingTime" placeholder="taiking time（munit）"><br>
-    <br>
-
-    <br>調理費用は大体どれくらい？<br>
-    <input type="number" name="inputMakingCost" placeholder="cost（yen）"><br>
-    <br>
-
-
-    <br>コメント【次への改善点や買い物メモ】<br>
-    <textarea name="inputComment" placeholder="Comment?"></textarea>
-    <br>
-
-    <br>写真(任意) <br>
-    <input type="file" name="inputImage" accept="image/*">
-    <br>
-
-
-    <div class="col-12 clearfix">
-        <div class="float-right test-box">
-            <div class="btn-toolbar mb-3" role="toolbar">
-                <div class="btn-group mr-2" role="group">
-                    <button type="button" class="btn btn-primary" onclick="history.back()">戻る</button>
-                </div>
-                <div class="input-group">
-                    <button type="submit"  class="btn btn-danger">決定</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</form>
+require __DIR__ . '/../views/meal_form.php';
+require_once __DIR__ . '/../views/footer.php';

@@ -34,3 +34,21 @@ function prg(string $url):void{
     exit;}
 }
 
+
+/** パスが動画ファイルかどうか(拡張子で判定) */
+function is_video(?string $path): bool {
+    return $path !== null && (bool)preg_match('/\.(mp4|webm|mov|m4v)$/i', $path);
+}
+
+/**
+ * 画像・動画どちらでも表示できるタグを返す
+ * 動画はサムネイル用途なら無音・自動再生・ループ、詳細用途ならコントロール付き
+ */
+function media_tag(string $path, string $attrs = '', bool $controls = false): string {
+    $src = html($path);
+    if (is_video($path)) {
+        $opt = $controls ? 'controls playsinline preload="metadata"' : 'muted autoplay loop playsinline preload="metadata"';
+        return "<video src=\"{$src}\" {$opt} {$attrs}></video>";
+    }
+    return "<img src=\"{$src}\" {$attrs}>";
+}

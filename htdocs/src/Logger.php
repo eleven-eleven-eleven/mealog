@@ -13,7 +13,10 @@ public static function write(string $type,string $message):void
    * ""内では変数が展開される/{}でここが変数名と区切っている
    * []は単なる文字列
    */
-  file_put_contents(__DIR__ . '/../app.log',$line,FILE_APPEND);
+  //書き込みに失敗してもWarningを画面に出さない(出るとheader()リダイレクトが壊れる)
+  if (@file_put_contents(__DIR__ . '/../app.log',$line,FILE_APPEND | LOCK_EX) === false) {
+    error_log("app.logへの書き込みに失敗: {$line}");
+  }
   /**
    * file_put_contents:ファイルに文字列を書き込む関数
    * 第一引数:書き込み先のファイルパス/ 第二引数:書き込む内容/第三引数：オプション。FILE_APPEND=上書きせず末尾に追記

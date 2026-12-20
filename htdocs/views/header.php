@@ -1,8 +1,4 @@
 <?php
-require_once __DIR__ .'/../bootstrap.php';
-$current = basename($_SERVER['SCRIPT_NAME']);
-?>
-<?php
 require_once __DIR__ . '/../bootstrap.php';
 $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：index.php）
 ?>
@@ -14,19 +10,61 @@ $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：i
   <title>Food Log|食事管理アプリ</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/public/css/style.css">
+  <script>
+    // サイドバーの表示/非表示を記憶(描画前に適用してチラつき防止)
+    try { if (localStorage.getItem('sidebarHidden') === '1') document.documentElement.classList.add('sidebar-hidden'); } catch (e) {}
+    // 配色テーマ(描画前に適用)
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'sky'; } catch (e) {}
+  </script>
 </head>
 <body>
+<button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="メニューの表示切替" title="メニューの表示/非表示">☰</button>
 <div class="d-flex min-vh-100">
   <header class="sidebar p-4">
-    <h1 class="logo mb-4">Food Log</h1>
+    <h1 class="logo mb-4 ps-4">Food Log</h1>
     <nav>
       <ul class="nav nav-pills flex-column gap-2">
         <li class="nav-item"><a class="nav-link <?= $current === 'index.php' ? 'active' : '' ?>" href="/public/index.php">🏠 一覧</a></li>
         <li class="nav-item"><a class="nav-link <?= $current === 'create.php' ? 'active' : '' ?>" href="/public/create.php">📝 登録</a></li>
+        <li class="nav-item"><a class="nav-link <?= $current === 'tags.php' ? 'active' : '' ?>" href="/public/tags.php">🏷️ タグ</a></li>
         <li class="nav-item"><a class="nav-link <?= $current === 'deleted.php' ? 'active' : '' ?>" href="/public/deleted.php">🗑️ 消去済み</a></li>
-        <li class="nav-item"><a class="nav-link <?= $current === 'date.php' ? 'active' : '' ?>" href="/public/date.php">📅 今週の記録</a></li>
       </ul>
     </nav>
+
+    <!-- 配色テーマ切替 -->
+    <div class="theme-picker">
+      <div class="theme-picker__label">🎨 テーマカラー</div>
+      <div class="theme-picker__list">
+        <?php foreach ([
+          'sky'    => ['水色',     '#0E3E8F', '#B3DBEA'],
+          'red'    => ['赤',       '#9B1C1C', '#F4CACA'],
+          'orange' => ['オレンジ', '#A8460A', '#FAD8B4'],
+          'green'  => ['緑',       '#1E6B34', '#C4E3C6'],
+          'purple' => ['紫',       '#4B2A8C', '#D9CCF0'],
+        ] as $key => [$label, $accent, $bg]): ?>
+          <button type="button" class="theme-dot" data-theme-key="<?= $key ?>" title="<?= $label ?>" aria-label="テーマ：<?= $label ?>"
+                  style="--dot-accent:<?= $accent ?>;--dot-bg:<?= $bg ?>"></button>
+        <?php endforeach; ?>
+      </div>
+    </div>
   </header>
+
+  <script>
+    // テーマ切替：クリックで即反映し、ブラウザに記憶
+    (() => {
+      const dots = document.querySelectorAll('.theme-dot');
+      const mark = () => dots.forEach(d => d.classList.toggle('is-active', d.dataset.themeKey === document.documentElement.dataset.theme));
+      dots.forEach(d => d.addEventListener('click', () => {
+        document.documentElement.dataset.theme = d.dataset.themeKey;
+        try { localStorage.setItem('theme', d.dataset.themeKey); } catch (e) {}
+        mark();
+      }));
+      mark();
+    })();
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+      const hidden = document.documentElement.classList.toggle('sidebar-hidden');
+      try { localStorage.setItem('sidebarHidden', hidden ? '1' : '0'); } catch (e) {}
+    });
+  </script>
 
   <main class="flex-grow-1 p-4">

@@ -22,8 +22,6 @@
 ![alt text](image-2.png)
 - 削除済みページ(復元・物理削除機能あり)
 ![alt text](image-3.png)
-- 今週の記録のみの絞り込みページ
-![alt text](image-4.png)
 
 ## 工夫したポイント
 
