@@ -367,11 +367,14 @@ nav a:hover{
 .sidebar{ transition:margin-left .25s ease, opacity .25s ease; }
 .sidebar-hidden .sidebar{ margin-left:-200px; opacity:0; pointer-events:none; }
 .sidebar-toggle{
-  position:fixed; top:16px; left:16px; z-index:1050; width:38px; height:38px;
+  width:38px; height:38px;
   border:none; border-radius:10px; background:#fff; color:var(--accent); font-size:1.2rem;
   box-shadow:0 2px 8px rgba(0,0,0,.12); cursor:pointer;
 }
 .sidebar-toggle:hover{ background:var(--accent-soft); }
+.sidebar-toggle--inside{ display:block; margin-top:20px; }
+.sidebar-toggle--float{ display:none; position:fixed; top:16px; left:16px; z-index:1050; }
+.sidebar-hidden .sidebar-toggle--float{ display:block; }
 .sidebar-hidden main{ padding-left:68px !important; }
 
 /* ===== 詳細ページ 前後移動 ===== */

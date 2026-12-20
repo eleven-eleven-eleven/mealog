@@ -7,7 +7,7 @@ $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：i
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Food Log|食事管理アプリ</title>
+  <title>mealog|食事管理アプリ</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/public/css/style.css">
   <script>
@@ -18,10 +18,11 @@ $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：i
   </script>
 </head>
 <body>
-<button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="メニューの表示切替" title="メニューの表示/非表示">☰</button>
+<!-- 非表示中だけ左上に出す表示ボタン -->
+<button type="button" class="sidebar-toggle sidebar-toggle--float js-sidebar-toggle" aria-label="メニューを表示" title="メニューを表示">☰</button>
 <div class="d-flex min-vh-100">
   <header class="sidebar p-4">
-    <h1 class="logo mb-4 ps-4">Food Log</h1>
+    <h1 class="logo mb-4 ps-4">mealog</h1>
     <nav>
       <ul class="nav nav-pills flex-column gap-2">
         <li class="nav-item"><a class="nav-link <?= $current === 'index.php' ? 'active' : '' ?>" href="/public/index.php">🏠 一覧</a></li>
@@ -47,6 +48,9 @@ $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：i
         <?php endforeach; ?>
       </div>
     </div>
+
+    <!-- メニューを隠すボタン(テーマカラーの下) -->
+    <button type="button" class="sidebar-toggle sidebar-toggle--inside js-sidebar-toggle" aria-label="メニューを隠す" title="メニューを隠す">☰</button>
   </header>
 
   <script>
@@ -61,10 +65,10 @@ $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：i
       }));
       mark();
     })();
-    document.getElementById('sidebarToggle').addEventListener('click', () => {
+    document.querySelectorAll('.js-sidebar-toggle').forEach(b => b.addEventListener('click', () => {
       const hidden = document.documentElement.classList.toggle('sidebar-hidden');
       try { localStorage.setItem('sidebarHidden', hidden ? '1' : '0'); } catch (e) {}
-    });
+    }));
   </script>
 
   <main class="flex-grow-1 p-4">
