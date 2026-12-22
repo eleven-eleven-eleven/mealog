@@ -63,7 +63,41 @@
 - 食事情報の登録・編集・削除機能(論理削除・物理削除)
 - タグの追加・付与機能
 - 名前・月ごとのデータ・タグごとのデータでの絞り込み機能
+- メールアドレス・パスワードでのアカウント作成・ログイン・ログアウト機能(未ログイン時はログイン画面へ遷移。食事・タグ・目標食費はアカウントごとに表示)
 
 ## 実装予定
 
 - 普段の軽い雑談でも使用しやすくするためスマホでのアプリ化
+
+## 環境構築(ローカル)
+
+- PHP 8.3 + Apache / PostgreSQL 16(Docker)
+- 接続情報(`.env`)はGitに含めていないため、各環境で用意する
+
+```bash
+cp docker/.env.example docker/.env   # docker compose用(DBのユーザー名・パスワードなど)
+cp htdocs/.env.example htdocs/.env   # アプリからDBへの接続情報(docker/.envと同じ値にする)
+# それぞれ値を記入してから
+cd docker && docker compose up -d --build
+```
+
+- アプリ：http://127.0.0.1:8001/
+- DB管理画面(Adminer)：http://127.0.0.1:8888/ (システム：PostgreSQL / サーバ：postgres)
+- テーブルはDBコンテナの初回起動時に `docker/docker/db/pgsql/schema.sql` で自動作成される
+
+## Render へのデプロイ
+
+1. Render で **PostgreSQL** を作成し、`Internal Database URL` を控える
+2. テーブルを作成(初回のみ。手元から `External Database URL` で接続)
+   ```bash
+   psql "<External Database URL>" -f docker/docker/db/pgsql/schema.sql
+   ```
+3. **Web Service** を作成(Language: Docker / リポジトリ直下の `Dockerfile` を使用)
+4. Web Service の Environment に以下を設定
+
+   | Key | Value |
+   |---|---|
+   | `DATABASE_URL` | 1.の Internal Database URL |
+   | `LOG_STDERR` | `1`(ログをRenderのLogs画面に出す) |
+
+> 注意：Renderのファイルはデプロイ・再起動で消えるため、アップロード画像(`public/uploads`)を残すには Persistent Disk を `/var/www/html/public/uploads` に付けるか、外部ストレージへの保存が必要

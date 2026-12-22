@@ -1,5 +1,6 @@
 /htdocs/vendor
-.envhtdocs/app.log
+# 接続情報(各環境で.env.exampleをコピーして作成。Gitには載せない)
+.env
 *:Zone.Identifier
 htdocs/app.log
 htdocs/public/uploads/

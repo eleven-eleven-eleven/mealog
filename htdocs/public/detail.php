@@ -65,7 +65,7 @@ require_once __DIR__.'/../views/header.php';
                     <?php foreach ($images as $i => $img): ?>
                         <div class="photo-thumb<?= $i === 0 ? ' is-active' : '' ?><?= is_video($img) ? ' is-video' : '' ?>"
                              data-main="<?= html(media_tag($img, 'class="meal-detail__image" alt=""', true)) ?>">
-                            <?= is_video($img) ? '<video src="' . html($img) . '" muted preload="metadata"></video>' : '<img src="' . html($img) . '" alt="">' ?>
+                            <?= is_video($img) ? '<video src="' . html($img) . '" muted preload="metadata" onerror="mediaFallback(this)"></video>' : '<img src="' . html($img) . '" alt="" onerror="mediaFallback(this)">' ?>
                         </div>
                     <?php endforeach; ?>
                 </div>

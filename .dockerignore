@@ -1,0 +1,9 @@
+# イメージに含めないもの(接続情報・ログ・アップロード画像・開発用ファイル)
+.git
+.env
+**/.env
+htdocs/app.log
+htdocs/public/uploads
+README_picture
+docker/docker/db
+**/*:Zone.Identifier

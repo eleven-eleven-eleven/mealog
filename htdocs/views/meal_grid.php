@@ -24,16 +24,19 @@ $deletedMode = $deletedMode ?? false; //trueなら削除済み表示(レイヤ�
         <div class="meal-card__actions">
           <?php if ($deletedMode): ?>
             <form method="POST" class="m-0" action="<?= html($formAction) ?>">
+              <?= csrf_field() ?>
               <input type="hidden" name="restore_id" value="<?= html($meal['id']) ?>">
               <button type="submit" class="btn btn-sm btn-outline-success" title="復元">復元🧟</button>
             </form>
             <form method="POST" class="m-0" action="<?= html($formAction) ?>" onsubmit="return confirm('完全に削除します。よろしいですか？');">
+              <?= csrf_field() ?>
               <input type="hidden" name="delete_id" value="<?= html($meal['id']) ?>">
               <button type="submit" name="delete_type" value="physical" class="btn btn-sm btn-outline-danger" title="物理削除">🗑️</button>
             </form>
           <?php else: ?>
             <a href="edit.php?id=<?= html($meal['id']) ?>" class="btn btn-sm btn-outline-primary" title="編集">✏️</a>
             <form method="POST" class="m-0" action="<?= html($formAction) ?>">
+              <?= csrf_field() ?>
               <input type="hidden" name="delete_id" value="<?= html($meal['id']) ?>">
               <button type="submit" name="delete_type" value="logical" class="btn btn-sm btn-outline-danger" title="削除">🗑️</button>
             </form>

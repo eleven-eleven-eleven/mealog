@@ -1,46 +1,45 @@
-# docker-compose.yml
-version: "3.1"
-
+# docker-compose.yml(ローカル開発用。本番はRenderでリポジトリ直下のDockerfileを使う)
 services:
   web:
     container_name: "${NAME_PREFIX}-web"
     hostname: "${NAME_PREFIX}-web"
     build:
-      context: "./docker/php"
+      context: ".."            # リポジトリ直下のDockerfileを使う
+      dockerfile: "Dockerfile"
     ports:
       - "${IP}:${PORT_WEB}:80"
     volumes:
-      - "../htdocs:/var/www/html"
+      - "../htdocs:/var/www/html"   # ソースをリアルタイム反映
     environment:
       - "TZ=Asia/Tokyo"
+      - "PORT=80"                   # Apacheの待ち受けポート(Renderでは10000)
+      - "PHP_DISPLAY_ERRORS=On"     # ローカルだけエラーを画面に表示
+    depends_on:
+      - postgres
     restart: always
-  db:
-    platform: linux/x86_64 # M1チップ対応
-    container_name: "${NAME_PREFIX}-mysql"
-    hostname: ${DB_HOST_NAME}
-    image: mysql:8.0.36
+  postgres:
+    container_name: "${NAME_PREFIX}-postgres"
+    image: postgres:16
     ports:
-      - "${IP}:${PORT_DB}:3306"
+      - "${IP}:${PORT_DB}:5432"
     volumes:
-        - "mysql_data_volume:/var/lib/mysql" # volumes -> mysql_data_volume
-        - "./docker/db/my.cnf:/etc/mysql/conf.d/my.cnf"
-        - "./docker/db/sql:/docker-entrypoint-initdb.d"
+      - "postgres_data_volume:/var/lib/postgresql/data"
+      - "./docker/db/pgsql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro" # 初回起動時にテーブル作成
     environment:
-      - "MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}"
+      - "POSTGRES_DB=${DB_NAME}"
+      - "POSTGRES_USER=${DB_USER}"
+      - "POSTGRES_PASSWORD=${DB_PASSWORD}"
       - "TZ=Asia/Tokyo"
+      - "PGTZ=Asia/Tokyo"
     restart: always
-  phpmyadmin:
-    container_name: "${NAME_PREFIX}-phpmyadmin"
-    hostname: "${NAME_PREFIX}-phpmyadmin"
-    image: phpmyadmin:5.2.1
+  adminer:                          # DBの中身をブラウザで確認するツール(phpMyAdminの代わり)
+    container_name: "${NAME_PREFIX}-adminer"
+    image: adminer:4
     ports:
-      - "${IP}:${PORT_PHPMYADMIN}:80"
+      - "${IP}:${PORT_ADMINER}:8080"
     environment:
-      - "PMA_HOST=${DB_HOST_NAME}" # db -> hostname
-      - "PMA_USER=root"
-      - "PMA_PASSWORD=${DB_ROOT_PASSWORD}" # db -> environment -> MYSQL_ROOT_PASSWORD
-      - "TZ=Asia/Tokyo"
+      - "ADMINER_DEFAULT_SERVER=postgres"
     restart: always
 volumes:
-  mysql_data_volume:
-    name: "${NAME_PREFIX}-mysql-volume"
+  postgres_data_volume:
+    name: "${NAME_PREFIX}-postgres-volume"

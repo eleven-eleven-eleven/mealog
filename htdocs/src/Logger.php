@@ -13,6 +13,11 @@ public static function write(string $type,string $message):void
    * ""内では変数が展開される/{}でここが変数名と区切っている
    * []は単なる文字列
    */
+  //LOG_STDERR=1(Renderなど)ならファイルではなく標準エラーへ出す。コンテナのファイルは再起動で消え、管理画面のログで見られないため
+  if (getenv('LOG_STDERR') === '1') {
+    file_put_contents('php://stderr', $line);
+    return;
+  }
   //書き込みに失敗してもWarningを画面に出さない(出るとheader()リダイレクトが壊れる)
   if (@file_put_contents(__DIR__ . '/../app.log',$line,FILE_APPEND | LOCK_EX) === false) {
     error_log("app.logへの書き込みに失敗: {$line}");

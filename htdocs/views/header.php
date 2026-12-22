@@ -9,12 +9,20 @@ $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：i
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>mealog|食事管理アプリ</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/public/css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
   <script>
     // サイドバーの表示/非表示を記憶(描画前に適用してチラつき防止)
     try { if (localStorage.getItem('sidebarHidden') === '1') document.documentElement.classList.add('sidebar-hidden'); } catch (e) {}
     // 配色テーマ(描画前に適用)
     try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'sky'; } catch (e) {}
+    // 画像・動画が読み込めない(Renderの再起動でアップロード画像が消えた等)ときは「No Image」表示に差し替える
+    function mediaFallback(el) {
+      const box = document.createElement('div');
+      const isDetail = el.classList.contains('meal-detail__image');
+      box.className = isDetail ? 'meal-detail__noimage' : 'meal-card__noimage';
+      box.textContent = isDetail ? '画像を読み込めませんでした' : 'No Image';
+      el.replaceWith(box);
+    }
   </script>
 </head>
 <body>
@@ -25,10 +33,10 @@ $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：i
     <h1 class="logo mb-4 ps-4">mealog</h1>
     <nav>
       <ul class="nav nav-pills flex-column gap-2">
-        <li class="nav-item"><a class="nav-link <?= $current === 'index.php' ? 'active' : '' ?>" href="/public/index.php">🏠 一覧</a></li>
-        <li class="nav-item"><a class="nav-link <?= $current === 'create.php' ? 'active' : '' ?>" href="/public/create.php">📝 登録</a></li>
-        <li class="nav-item"><a class="nav-link <?= $current === 'tags.php' ? 'active' : '' ?>" href="/public/tags.php">🏷️ タグ</a></li>
-        <li class="nav-item"><a class="nav-link <?= $current === 'deleted.php' ? 'active' : '' ?>" href="/public/deleted.php">🗑️ 消去済み</a></li>
+        <li class="nav-item"><a class="nav-link <?= $current === 'index.php' ? 'active' : '' ?>" href="/index.php">🏠 一覧</a></li>
+        <li class="nav-item"><a class="nav-link <?= $current === 'create.php' ? 'active' : '' ?>" href="/create.php">📝 登録</a></li>
+        <li class="nav-item"><a class="nav-link <?= $current === 'tags.php' ? 'active' : '' ?>" href="/tags.php">🏷️ タグ</a></li>
+        <li class="nav-item"><a class="nav-link <?= $current === 'deleted.php' ? 'active' : '' ?>" href="/deleted.php">🗑️ 消去済み</a></li>
       </ul>
     </nav>
 
@@ -48,6 +56,17 @@ $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：i
         <?php endforeach; ?>
       </div>
     </div>
+
+    <!-- ログイン中のユーザーとログアウト -->
+    <?php if ($u = $auth->user()): ?>
+      <div class="sidebar-user">
+        <div class="sidebar-user__email" title="<?= html($u['email']) ?>">👤 <?= html($u['email']) ?></div>
+        <form action="/logout.php" method="POST">
+          <input type="hidden" name="csrf_token" value="<?= html(Auth::csrfToken()) ?>">
+          <button type="submit" class="btn btn-outline-secondary btn-sm w-100">ログアウト</button>
+        </form>
+      </div>
+    <?php endif; ?>
 
     <!-- メニューを隠すボタン(テーマカラーの下) -->
     <button type="button" class="sidebar-toggle sidebar-toggle--inside js-sidebar-toggle" aria-label="メニューを隠す" title="メニューを隠す">☰</button>

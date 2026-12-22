@@ -503,3 +503,10 @@ a{ color:var(--accent); }
 }
 .theme-dot:hover{ transform:scale(1.12); }
 .theme-dot.is-active{ box-shadow:0 0 0 2px var(--accent); }
+
+/* ===== ログイン・アカウント作成 ===== */
+.auth-page{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 16px; }
+.auth-wrap{ width:100%; max-width:440px; }
+.auth-link{ color:var(--accent); font-weight:700; }
+.sidebar-user{ margin-top:20px; font-size:.8rem; }
+.sidebar-user__email{ color:#666; margin-bottom:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

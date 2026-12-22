@@ -57,9 +57,9 @@ require_once __DIR__ . '/../views/header.php';
 <?php endif; ?>
 
 
-        <?php if (isset($_GET['created'])): ?>
+        <?php if (isset($_GET['created']) || isset($_GET['registered'])): ?>
   <!-- 登録完了のお祝い演出 -->
-  <div class="celebrate-toast" id="celebrateToast">🎉 記録しました！ナイス自炊！</div>
+  <div class="celebrate-toast" id="celebrateToast"><?= isset($_GET['registered']) ? '🎉 アカウントを作成しました！ようこそmealogへ' : '🎉 記録しました！ナイス自炊！' ?></div>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script>
     (() => {
@@ -69,7 +69,7 @@ require_once __DIR__ . '/../views/header.php';
       setTimeout(() => { fire(0.1, 65); fire(0.9, 115); }, 350);
       setTimeout(() => confetti({ particleCount: 150, spread: 120, origin: { y: 0.4 } }), 700);
       setTimeout(() => document.getElementById('celebrateToast').classList.add('is-hide'), 3000);
-      // 再読み込みで再度鳴らないようURLから?created=1を消す
+      // 再読み込みで再度鳴らないようURLから?created=1 / ?registered=1を消す
       history.replaceState(null, '', 'index.php');
     })();
   </script>

@@ -73,15 +73,15 @@ Class ImageUploader
             mkdir($this->uploadDir, 0775, true);
         }
 
-        //同名ファイルの上書きを防ぐため、日時+ランダム文字列を先頭に付ける
-        //basename()：ファイルパスからファイル名だけを取り出す関数
+        //ファイル名は 日時_ランダム文字列.拡張子 にする(同名の上書き防止。元のファイル名は個人情報やURLで扱いにくい文字を含むため使わない)
         //拡張子は中身(MIME)から決める(表示時に拡張子で画像/動画を判定するため)
         $exts = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp',
                  'video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov', 'video/x-m4v' => 'm4v'];
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-        $base = pathinfo(basename($file['name']), PATHINFO_FILENAME);
-        $ext  = $exts[$mime] ?? strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        $fileName = date('YmdHis') . '_' . bin2hex(random_bytes(4)) . '_' . $base . '.' . $ext;
+        if (!isset($exts[$mime])) {
+            throw new RuntimeException("対応していないファイル形式です:{$file['name']}");
+        }
+        $fileName = date('YmdHis') . '_' . bin2hex(random_bytes(8)) . '.' . $exts[$mime];
         $savePath = $this ->uploadDir . '/' .$fileName;
 
         if (!move_uploaded_file($file['tmp_name'],$savePath)){

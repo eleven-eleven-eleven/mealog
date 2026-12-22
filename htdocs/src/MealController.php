@@ -6,6 +6,7 @@ use App\Repository\MealRepository;
 class MealController
 {
     private const MAX_IMAGES = 3;
+    public const MAX_FILE_MB = 20; //1ファイルの上限(php.iniのupload_max_filesizeと揃える)
 
     public function __construct(
         private MealRepository $repo,
@@ -20,6 +21,11 @@ class MealController
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             return [];
+        }
+        //他サイトから勝手に送られたPOST(CSRF)を拒否する。全フォームに csrf_field() でトークンを埋め込んでいる
+        if (!Auth::verifyCsrf($post['csrf_token'] ?? null)) {
+            Logger::write('CSRF', 'トークン不一致のPOSTを拒否');
+            return ['form' => '画面の有効期限が切れました。もう一度お試しください'];
         }
 
         if (isset($post['edit_id'])) {
@@ -232,8 +238,9 @@ class MealController
             return '写真・動画は合わせて' . self::MAX_IMAGES . '件までです';
         }
         foreach ($images as $img) {
-            if (in_array($img['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
-                return '1ファイル100MBまでです:' . $img['name'];
+            if (in_array($img['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+                || ($img['size'] ?? 0) > self::MAX_FILE_MB * 1024 * 1024) {
+                return '1ファイル' . self::MAX_FILE_MB . 'MBまでです:' . $img['name'];
             }
             if (!$this->uploder->isMedia($img)) {
                 return '画像(jpg/png/gif/webp)または動画(mp4/webm/mov)を選択してください';

@@ -14,6 +14,10 @@ $existingMedia = $existingMedia ?? [];
   </div>
 
   <form action="<?= html($formAction) ?>" method="POST" enctype="multipart/form-data" class="create-form" novalidate>
+    <?= csrf_field() ?>
+    <?php if (isset($errors['form'])): ?>
+      <div class="alert alert-danger py-2 small"><?= html($errors['form']) ?></div>
+    <?php endif; ?>
     <?php if ($mode === 'edit'): ?>
       <input type="hidden" name="edit_id" value="<?= html($editId) ?>">
     <?php else: ?>
@@ -29,7 +33,7 @@ $existingMedia = $existingMedia ?? [];
           <video id="videoPreview" muted autoplay loop playsinline hidden></video>
           <span class="photo-drop__placeholder" id="photoPlaceholder">
             <span class="photo-drop__icon">📷</span>
-            クリック or ドラッグ＆ドロップで<br>写真・動画を選択（3件まで）<br><small>動画は1ファイル100MBまで</small>
+            クリック or ドラッグ＆ドロップで<br>写真・動画を選択（3件まで）<br><small>1ファイル<?= MealController::MAX_FILE_MB ?>MBまで</small>
           </span>
         </label>
         <div class="photo-thumbs" id="photoThumbs"></div>
@@ -180,7 +184,7 @@ $existingMedia = $existingMedia ?? [];
   const preview = document.getElementById('photoPreview');
   const vpreview = document.getElementById('videoPreview');
   const isVideo = f => f.type.startsWith('video/');
-  const MAX_SIZE = 100 * 1024 * 1024;
+  const MAX_SIZE = <?= MealController::MAX_FILE_MB ?> * 1024 * 1024;
   const placeholder = document.getElementById('photoPlaceholder');
   const thumbs = document.getElementById('photoThumbs');
   const errorBox = document.getElementById('photoError');
@@ -236,7 +240,7 @@ $existingMedia = $existingMedia ?? [];
     const all = [...list].filter(f => f.type.startsWith('image/') || isVideo(f));
     const imgs = all.filter(f => f.size <= MAX_SIZE);
     const room = MAX - files.length - existing.length;
-    errorBox.textContent = all.length !== imgs.length ? '100MBを超えるファイルは追加できません'
+    errorBox.textContent = all.length !== imgs.length ? `${MAX_SIZE / 1024 / 1024}MBを超えるファイルは追加できません`
       : imgs.length > room ? `写真・動画は${MAX}件までです（${Math.max(room, 0)}件だけ追加しました）` : '';
     files = files.concat(imgs.slice(0, Math.max(room, 0)));
     sync(); render();

@@ -7,7 +7,7 @@ $old = [];
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (empty($_POST) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
         //post_max_size超過時はPOSTが空で届く
-        $errors = ['inputImages' => 'ファイルサイズの合計が大きすぎます(合計320MBまで)'];
+        $errors = ['inputImages' => 'ファイルサイズの合計が大きすぎます(合計60MBまで)'];
     } else {
         $errors = $ctrl->handleRequest($_POST, $_FILES);
     }
