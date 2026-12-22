@@ -13,6 +13,8 @@ Class Database
             //DBに接続してPDOクラスからオブジェクト生成
             self::$instance -> setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
             self::$instance -> setAttribute(PDO::ATTR_EMULATE_PREPARES,false);
+            //CURRENT_DATE・NOW()を日本時間にする(RenderのPostgreSQLはUTCで動いているため)
+            self::$instance -> exec("SET TIME ZONE 'Asia/Tokyo'");
         }
         return self::$instance;
     }

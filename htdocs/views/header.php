@@ -61,6 +61,9 @@ $current = basename($_SERVER['SCRIPT_NAME']); // 今のファイル名（例：i
     <?php if ($u = $auth->user()): ?>
       <div class="sidebar-user">
         <div class="sidebar-user__email" title="<?= html($u['email']) ?>">👤 <?= html($u['email']) ?></div>
+        <?php if ($u['email'] === DemoAccount::EMAIL): ?>
+          <div class="small text-muted mb-2">デモ用アカウントです。データはデモログインのたびに初期化されます</div>
+        <?php endif; ?>
         <form action="/logout.php" method="POST">
           <input type="hidden" name="csrf_token" value="<?= html(Auth::csrfToken()) ?>">
           <button type="submit" class="btn btn-outline-secondary btn-sm w-100">ログアウト</button>

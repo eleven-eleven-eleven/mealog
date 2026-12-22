@@ -50,6 +50,9 @@ class Auth
         if ($password !== $passwordConfirm) {
             $errors['password_confirm'] = '確認用パスワードが一致しません';
         }
+        if (empty($errors) && $email === DemoAccount::EMAIL) {
+            $errors['email'] = 'このメールアドレスは使用できません';
+        }
         if (empty($errors) && $this->users->findByEmail($email) !== null) {
             $errors['email'] = 'このメールアドレスは既に登録されています';
         }
@@ -89,6 +92,12 @@ class Auth
         $this->users->clearFailures($email);
         $this->startSession((int)$user['id'], $user['email']);
         return true;
+    }
+
+    /** パスワード確認済み、またはデモアカウントとして指定ユーザーでログイン状態にする */
+    public function loginAs(int $id, string $email): void
+    {
+        $this->startSession($id, $email);
     }
 
     public function logout(): void

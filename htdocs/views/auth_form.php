@@ -89,6 +89,15 @@ $notice = $notice ?? '';
         <?php endif; ?>
       </p>
     </form>
+
+    <?php if ($mode === 'login'): ?>
+      <!-- ポートフォリオ閲覧用：登録せずにサンプルデータ入りのアカウントで試せる -->
+      <form action="demo_login.php" method="POST" class="create-form text-center mt-3">
+        <?= csrf_field() ?>
+        <p class="small text-muted mb-2">登録せずに試したい方はこちら(サンプルデータ入り)</p>
+        <button type="submit" class="btn btn-outline-secondary btn-lg w-100">🍽️ デモアカウントで試す</button>
+      </form>
+    <?php endif; ?>
   </div>
 </main>
 <script>

@@ -10,6 +10,7 @@ require_once __DIR__ . '/src/Logger.php';   //ログファイルへ追記する�
 require_once __DIR__ . '/src/MealController.php';   //POST内のキーをみて振り分ける
 require_once __DIR__ . '/src/UserRepository.php';   //usersテーブルのSQL処理クラス
 require_once __DIR__ . '/src/Auth.php';   //ログイン・アカウント作成
+require_once __DIR__ . '/src/DemoAccount.php';   //ポートフォリオ閲覧用のデモアカウント
 
 /**
  * 設定値の取得：環境変数(Renderのダッシュボードで設定) → .envファイル(ローカル開発用) の順に探す
@@ -74,7 +75,7 @@ session_start([
 $auth = new Auth(new UserRepository($dbh));
 
 //ログイン画面・アカウント作成画面以外はログイン必須
-const PUBLIC_PAGES = ['login.php', 'register.php'];
+const PUBLIC_PAGES = ['login.php', 'register.php', 'demo_login.php'];
 if (!in_array(basename($_SERVER['SCRIPT_NAME']), PUBLIC_PAGES, true)) {
     $auth->requireLogin();
 }

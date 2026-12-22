@@ -21,7 +21,7 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 COPY docker/docker/php/apache-mealog.conf /etc/apache2/conf-available/mealog.conf
 # サーバーのバージョン情報を返さない(標準のsecurity.confを書き換え)
 RUN sed -ri -e 's!^ServerTokens .*!ServerTokens Prod!; s!^ServerSignature .*!ServerSignature Off!' /etc/apache2/conf-available/security.conf \
-    && a2enconf mealog && a2enmod rewrite
+    && a2enconf mealog && a2enmod rewrite headers
 
 # アプリ本体(.envやアップロード画像は.dockerignoreで除外)
 COPY htdocs/ /var/www/html/
