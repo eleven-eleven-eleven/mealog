@@ -1,22 +1,23 @@
+# mealog(ミーログ)
+
+🔗 **公開URL：https://mealog-q47l.onrender.com**
+
+- メールアドレスとパスワードでアカウントを作成するとすぐに使えます
+- 無料プランで公開しているため、しばらくアクセスが無いとスリープします。最初の表示に50秒ほどかかることがあります
+- デプロイ・再起動のたびにアップロード画像は消えます(ポートフォリオ用のため外部ストレージは未使用)。消えた画像は「No Image」と表示されます
+
 # このアプリは何のためのアプリか
 
 ・名前：mealog(ミーログ)
 
 ・名前の由来
 
-1.食事を記録するアプリなのでmeat+logでmealog
+1.食事を記録するアプリなのでmeal+logでmealog
 
 2.このアプリを火種に食事に関する会話を盛り上げて欲しいのでmeal+logue(logueは「話」を意味する接尾辞)
 
 ・アプリ概要・目的：
-1.食事や自炊を記録してアイスブレイクや雑談時に話を盛り上げるために活用するためのコミニケーションアプリ
-
-<!--
-別タブプレビュー
-・Ctrl+Shift+V
-リアルタイムプレビュー
-・Ctrl+K →　V
- -->
+1.食事や自炊を記録してアイスブレイクや雑談時に話を盛り上げるために活用するためのコミュニケーションアプリ
 
 # 誰向けのアプリか
 
@@ -88,11 +89,14 @@ cd docker && docker compose up -d --build
 ## Render へのデプロイ
 
 1. Render で **PostgreSQL** を作成し、`Internal Database URL` を控える
-2. テーブルを作成(初回のみ。手元から `External Database URL` で接続)
+2. テーブルを作成(手元から `External Database URL` で接続)
    ```bash
    psql "<External Database URL>" -f docker/docker/db/pgsql/schema.sql
+   # 手元にpsqlが無い場合はローカルのDBコンテナのpsqlを使う
+   docker exec -i training-postgres psql "<External Database URL>" < docker/docker/db/pgsql/schema.sql
    ```
-3. **Web Service** を作成(Language: Docker / リポジトリ直下の `Dockerfile` を使用)
+   - `schema.sql` は何度実行しても既存のテーブル・データは消えない(`IF NOT EXISTS`)。テーブルを追加したときは再実行する
+3. **Web Service** を作成(Language: Docker / リポジトリ直下の `Dockerfile` を使用 / RegionはDBと同じにする)
 4. Web Service の Environment に以下を設定
 
    | Key | Value |
@@ -100,4 +104,8 @@ cd docker && docker compose up -d --build
    | `DATABASE_URL` | 1.の Internal Database URL |
    | `LOG_STDERR` | `1`(ログをRenderのLogs画面に出す) |
 
-> 注意：Renderのファイルはデプロイ・再起動で消えるため、アップロード画像(`public/uploads`)を残すには Persistent Disk を `/var/www/html/public/uploads` に付けるか、外部ストレージへの保存が必要
+5. Health Check Path を `/login.php` にする(`/` は未ログインだとログイン画面へリダイレクトするため)
+
+> 注意
+> - Renderのファイルはデプロイ・再起動・スリープ復帰で消えるため、アップロード画像(`public/uploads`)を残すには Persistent Disk を `/var/www/html/public/uploads` に付けるか、外部ストレージへの保存が必要
+> - 無料のPostgreSQLは作成から30日で期限切れになり、14日の猶予後にデータごと削除される。期限が来たら新しく作成し、`schema.sql` を流して `DATABASE_URL` を差し替える
